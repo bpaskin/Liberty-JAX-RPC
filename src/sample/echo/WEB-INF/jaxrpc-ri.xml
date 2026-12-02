@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webServices xmlns="http://java.sun.com/xml/ns/jax-rpc/ri/dd"
+             version="1.0" targetNamespaceBase="urn:liberty-jaxrpc:wsdl"
+             typeNamespaceBase="urn:liberty-jaxrpc:types" urlPatternBase="/rpc">
+    <endpoint name="Echo" interface="com.ibm.example.jaxrs.Echo" implementation="com.ibm.example.jaxrs.EchoImpl"/>
+    <endpointMapping endpointName="Echo" urlPattern="/echo"/>
+</webServices>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<server description="Servlet 3.0 JSR-109 temperature service">
+    <featureManager>
+        <feature>servlet-3.0</feature>
+        <feature>usr:jaxrpc-1.1</feature>
+        <feature>usr:jsr109-1.1</feature>
+    </featureManager>
+
+    <httpEndpoint id="defaultHttpEndpoint" host="127.0.0.1" httpPort="9080" httpsPort="-1"/>
+
+    <webApplication id="temperature" name="temperature" location="temperature.war" contextRoot="/servlet30">
+        <classloader apiTypeVisibility="+third-party"/>
+    </webApplication>
+</server>

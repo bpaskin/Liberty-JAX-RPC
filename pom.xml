@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>com.ibm.jaxrpc</groupId>
+    <artifactId>liberty-jaxrpc</artifactId>
+    <version>1.1.0</version>
+
+    <name>JAX-RPC 1.1 user feature for Liberty</name>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>8</maven.compiler.release>
+        <jaxrpc.version>1.1.6</jaxrpc.version>
+        <transformer.version>1.0.0</transformer.version>
+        <liberty.install.dir>/Applications/IBM/wlp</liberty.install.dir>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.sun.xml.rpc</groupId>
+            <artifactId>jaxrpc-impl</artifactId>
+            <version>${jaxrpc.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.sun.xml.messaging.saaj</groupId>
+            <artifactId>saaj-impl</artifactId>
+            <version>1.5.3</version>
+        </dependency>
+        <dependency>
+            <groupId>com.sun.mail</groupId>
+            <artifactId>jakarta.mail</artifactId>
+            <version>1.6.8</version>
+        </dependency>
+        <dependency>
+            <groupId>com.sun.xml.fastinfoset</groupId>
+            <artifactId>FastInfoset</artifactId>
+            <version>1.2.18</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jvnet.mimepull</groupId>
+            <artifactId>mimepull</artifactId>
+            <version>1.9.15</version>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.xml.bind</groupId>
+            <artifactId>jakarta.xml.bind-api</artifactId>
+            <version>2.3.3</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>jakarta.activation</groupId>
+                    <artifactId>jakarta.activation-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.hk2</groupId>
+            <artifactId>osgi-resource-locator</artifactId>
+            <version>1.0.3</version>
+        </dependency>
+        <dependency>
+            <groupId>org.ow2.asm</groupId>
+            <artifactId>asm</artifactId>
+            <version>9.9.1</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.11.0</version>
+                <executions>
+                    <execution>
+                        <id>embed-jaxrpc-runtime</id>
+                        <phase>prepare-package</phase>
+                        <goals><goal>copy-dependencies</goal></goals>
+                        <configuration>
+                            <includeArtifactIds>jaxrpc-spi,jakarta.xml.rpc-api,FastInfoset,jakarta.xml.soap-api,saaj-impl,stax-ex,mimepull,osgi-resource-locator,jakarta.activation,jakarta.mail,jakarta.xml.bind-api</includeArtifactIds>
+                            <outputDirectory>${project.build.outputDirectory}/lib</outputDirectory>
+                            <stripVersion>true</stripVersion>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>register-soap-providers</id>
+                        <phase>prepare-package</phase>
+                        <goals><goal>unpack-dependencies</goal></goals>
+                        <configuration>
+                            <includeArtifactIds>saaj-impl</includeArtifactIds>
+                            <includes>META-INF/services/javax.xml.soap.*</includes>
+                            <outputDirectory>${project.build.outputDirectory}</outputDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>stage-servlet-transformer</id>
+                        <phase>prepare-package</phase>
+                        <goals><goal>copy</goal></goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>org.eclipse.transformer</groupId>
+                                    <artifactId>org.eclipse.transformer.cli</artifactId>
+                                    <version>${transformer.version}</version>
+                                    <classifier>distribution</classifier>
+                                    <outputDirectory>${project.build.directory}/transformer</outputDirectory>
+                                    <destFileName>eclipse-transformer.jar</destFileName>
+                                </artifactItem>
+                            </artifactItems>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>stage-generation-tools</id>
+                        <phase>prepare-package</phase>
+                        <goals><goal>copy-dependencies</goal></goals>
+                        <configuration>
+                            <excludeArtifactIds>osgi-resource-locator,asm</excludeArtifactIds>
+                            <outputDirectory>${project.build.directory}/tools</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.5.1</version>
+                <configuration>
+                    <forceCreation>true</forceCreation>
+                    <archive>
+                        <manifestFile>src/main/feature/BUNDLE.MF</manifestFile>
+                    </archive>
+                </configuration>
+            </plugin>
+            
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.2.0</version>
+                <executions>
+                    <execution>
+                        <id>bind-jaxrpc-soap-providers</id>
+                        <phase>prepare-package</phase>
+                        <goals><goal>run</goal></goals>
+                        <configuration>
+                            <target>
+                                <mkdir dir="${project.build.directory}/build-classes"/>
+                                <javac srcdir="src/build/java" destdir="${project.build.directory}/build-classes"
+                                       release="8" includeantruntime="false" encoding="UTF-8">
+                                    <classpath refid="maven.test.classpath"/>
+                                    <compilerarg value="-Xlint:-options"/>
+                                </javac>
+                                <jar destfile="${project.build.directory}/tools/jsr109-war.jar">
+                                    <fileset dir="${project.build.directory}/build-classes"
+                                             includes="com/ibm/jaxrpc/build/jsr109/**"/>
+                                </jar>
+                                <java classname="com.ibm.jaxrpc.build.BindSoapFactories"
+                                      fork="true" failonerror="true">
+                                    <classpath location="${project.build.directory}/build-classes"/>
+                                    <classpath refid="maven.test.classpath"/>
+                                    <arg file="${project.build.directory}/tools/jaxrpc-impl-${jaxrpc.version}.jar"/>
+                                    <arg file="${project.build.outputDirectory}/lib/jaxrpc-impl.jar"/>
+                                </java>
+                            </target>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>package-liberty-features</id>
+                        <phase>package</phase>
+                        <goals><goal>run</goal></goals>
+                        <configuration>
+                            <target>
+                                <delete file="${project.build.directory}/jaxrpc-1.1.esa"/>
+                                <zip destfile="${project.build.directory}/jaxrpc-1.1.esa">
+                                    <zipfileset file="src/main/feature/com.ibm.jaxrpc.jaxrpc-1.1.mf"
+                                                fullpath="OSGI-INF/SUBSYSTEM.MF"/>
+                                    <zipfileset file="${project.build.directory}/${project.build.finalName}.jar"
+                                                fullpath="com.ibm.jaxrpc_${project.version}.jar"/>
+                                </zip>
+                                <unzip src="${project.build.directory}/transformer/eclipse-transformer.jar"
+                                       dest="${project.build.directory}/transformer"/>
+                                <java classname="org.eclipse.transformer.cli.TransformerCLI"
+                                      fork="true" failonerror="true">
+                                    <classpath>
+                                        <fileset dir="${project.build.directory}/transformer"
+                                                 includes="org.eclipse.transformer.cli-*.jar,libs/*.jar"/>
+                                    </classpath>
+                                    <arg file="${project.build.directory}/${project.build.finalName}.jar"/>
+                                    <arg file="${project.build.directory}/${project.build.finalName}-jakarta.jar"/>
+                                    <arg value="--overwrite"/>
+                                    <arg value="--widen"/>
+                                    <arg value="--renames"/>
+                                    <arg file="src/main/transform/servlet-renames.properties"/>
+                                    <arg value="--bundles"/>
+                                    <arg file="src/main/transform/jakarta-bundle.properties"/>
+                                </java>
+                                <delete file="${project.build.directory}/jaxrpcJakarta-1.1.esa"/>
+                                <zip destfile="${project.build.directory}/jaxrpcJakarta-1.1.esa">
+                                    <zipfileset file="src/main/feature/com.ibm.jaxrpc.jaxrpcJakarta-1.1.mf"
+                                                fullpath="OSGI-INF/SUBSYSTEM.MF"/>
+                                    <zipfileset file="${project.build.directory}/${project.build.finalName}-jakarta.jar"
+                                                fullpath="com.ibm.jaxrpc.jakarta_${project.version}.jar"/>
+                                </zip>
+                                <attachartifact file="${project.build.directory}/jaxrpc-1.1.esa" type="esa"/>
+                                <attachartifact file="${project.build.directory}/jaxrpcJakarta-1.1.esa"
+                                                type="esa" classifier="jakarta"/>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+    <profiles>
+        <profile>
+            <id>jsr109-runtime</id>
+            <activation><activeByDefault>true</activeByDefault></activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>package-jsr109-features</id>
+                                <phase>package</phase>
+                                <goals><goal>run</goal></goals>
+                                <configuration>
+                                    <target>
+                                        <mkdir dir="${project.build.directory}/jsr109-classes"/>
+                                        <javac srcdir="src/runtime/jsr109/java" release="8"
+                                               destdir="${project.build.directory}/jsr109-classes"
+                                               includeantruntime="false" encoding="UTF-8">
+                                            <classpath>
+                                                <path refid="maven.compile.classpath"/>
+                                                <fileset dir="${liberty.install.dir}/dev/spi/ibm"
+                                                         includes="com.ibm.websphere.appserver.spi.artifact_*.jar,com.ibm.websphere.appserver.spi.servlet_*.jar"/>
+                                                <fileset dir="${liberty.install.dir}/dev/api/spec"
+                                                         includes="com.ibm.websphere.javaee.servlet.4.0_*.jar,com.ibm.websphere.org.osgi.core_*.jar"/>
+                                            </classpath>
+                                            <compilerarg value="-Xlint:-options"/>
+                                        </javac>
+                                        <jar destfile="${project.build.directory}/jsr109.jar"
+                                             manifest="src/runtime/jsr109/BUNDLE.MF">
+                                            <fileset dir="${project.build.directory}/jsr109-classes"/>
+                                            <fileset dir="src/runtime/jsr109/resources"/>
+                                            <zipfileset file="${project.build.directory}/tools/jsr109-war.jar"
+                                                        fullpath="tools/jsr109-war.jar"/>
+                                        </jar>
+                                        <java classname="org.eclipse.transformer.cli.TransformerCLI"
+                                              fork="true" failonerror="true">
+                                            <classpath>
+                                                <fileset dir="${project.build.directory}/transformer"
+                                                         includes="org.eclipse.transformer.cli-*.jar,libs/*.jar"/>
+                                            </classpath>
+                                            <arg file="${project.build.directory}/jsr109.jar"/>
+                                            <arg file="${project.build.directory}/jsr109-jakarta.jar"/>
+                                            <arg value="--overwrite"/>
+                                            <arg value="--widen"/>
+                                            <arg value="--renames"/>
+                                            <arg file="src/main/transform/servlet-renames.properties"/>
+                                            <arg value="--bundles"/>
+                                            <arg file="src/main/transform/jsr109-bundle.properties"/>
+                                        </java>
+                                        <zip destfile="${project.build.directory}/jsr109-1.1.esa">
+                                            <zipfileset file="src/main/feature/com.ibm.jaxrpc.jsr109-1.1.mf"
+                                                        fullpath="OSGI-INF/SUBSYSTEM.MF"/>
+                                            <zipfileset file="${project.build.directory}/jsr109.jar"
+                                                        fullpath="com.ibm.jaxrpc.jsr109_${project.version}.jar"/>
+                                        </zip>
+                                        <zip destfile="${project.build.directory}/jsr109Jakarta-1.1.esa">
+                                            <zipfileset file="src/main/feature/com.ibm.jaxrpc.jsr109Jakarta-1.1.mf"
+                                                        fullpath="OSGI-INF/SUBSYSTEM.MF"/>
+                                            <zipfileset file="${project.build.directory}/jsr109-jakarta.jar"
+                                                        fullpath="com.ibm.jaxrpc.jsr109.jakarta_${project.version}.jar"/>
+                                        </zip>
+                                        <attachartifact file="${project.build.directory}/jsr109-1.1.esa"
+                                                        type="esa" classifier="jsr109"/>
+                                        <attachartifact file="${project.build.directory}/jsr109Jakarta-1.1.esa"
+                                                        type="esa" classifier="jsr109-jakarta"/>
+                                        <zip destfile="${project.build.directory}/${project.build.finalName}-distribution.zip">
+                                            <zipfileset file="${project.build.directory}/jaxrpc-1.1.esa"
+                                                        fullpath="jaxrpc-1.1.esa"/>
+                                            <zipfileset file="${project.build.directory}/jsr109-1.1.esa"
+                                                        fullpath="jsr109-1.1.esa"/>
+                                            <zipfileset file="${project.build.directory}/jaxrpcJakarta-1.1.esa"
+                                                        fullpath="jaxrpcJakarta-1.1.esa"/>
+                                            <zipfileset file="${project.build.directory}/jsr109Jakarta-1.1.esa"
+                                                        fullpath="jsr109Jakarta-1.1.esa"/>
+                                            <zipfileset file="scripts/install-features.sh"
+                                                        fullpath="install-features.sh" filemode="755"/>
+                                            <zipfileset file="README.md" fullpath="README.md"/>
+                                        </zip>
+                                        <attachartifact file="${project.build.directory}/${project.build.finalName}-distribution.zip"
+                                                        type="zip" classifier="distribution"/>
+                                    </target>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

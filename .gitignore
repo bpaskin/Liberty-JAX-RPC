@@ -1,0 +1,16 @@
+# Maven build output, including Liberty smoke-test servers
+/target/
+
+# Local IDE metadata
+/.idea/
+/.vscode/
+/.classpath
+/.project
+/.settings/
+/*.iml
+
+# macOS Finder metadata
+.DS_Store
+
+# others
+/.bob/

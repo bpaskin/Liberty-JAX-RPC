@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="TemperatureService" targetNamespace="urn:liberty-jaxrpc:temperature"
+             xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:tns="urn:liberty-jaxrpc:temperature"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/">
+    <message name="TemperatureRequest">
+        <part name="celsius" type="xsd:double"/>
+    </message>
+    <message name="TemperatureResponse">
+        <part name="fahrenheit" type="xsd:double"/>
+    </message>
+    <portType name="Temperature">
+        <operation name="toFahrenheit" parameterOrder="celsius">
+            <input message="tns:TemperatureRequest"/>
+            <output message="tns:TemperatureResponse"/>
+        </operation>
+    </portType>
+    <binding name="TemperatureBinding" type="tns:Temperature">
+        <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="rpc"/>
+        <operation name="toFahrenheit">
+            <soap:operation soapAction=""/>
+            <input>
+                <soap:body encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" use="encoded"
+                           namespace="urn:liberty-jaxrpc:temperature"/>
+            </input>
+            <output>
+                <soap:body encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" use="encoded"
+                           namespace="urn:liberty-jaxrpc:temperature"/>
+            </output>
+        </operation>
+    </binding>
+    <service name="TemperatureService">
+        <port name="TemperaturePort" binding="tns:TemperatureBinding">
+            <soap:address location="http://127.0.0.1:9080/servlet30/temperature"/>
+        </port>
+    </service>
+</definitions>

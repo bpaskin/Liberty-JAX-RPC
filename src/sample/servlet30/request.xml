@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+               xmlns:tns="urn:liberty-jaxrpc:temperature"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <soap:Body>
+        <tns:toFahrenheit soap:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
+            <celsius xsi:type="xsd:double">20</celsius>
+        </tns:toFahrenheit>
+    </soap:Body>
+</soap:Envelope>

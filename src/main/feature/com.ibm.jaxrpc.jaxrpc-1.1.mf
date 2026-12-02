@@ -1,0 +1,44 @@
+Subsystem-ManifestVersion: 1
+IBM-Feature-Version: 2
+IBM-ShortName: jaxrpc-1.1
+Subsystem-SymbolicName: com.ibm.jaxrpc.jaxrpc-1.1;
+ visibility:=public; singleton:=true
+Subsystem-Version: 1.1.0
+Subsystem-Name: Java API for XML-based RPC 1.1
+Subsystem-Description: Eclipse XML RPC runtime for Servlet 3.0, 3.1 and 4.0 web applications
+Subsystem-Type: osgi.subsystem.feature
+Subsystem-Content: com.ibm.websphere.appserver.servlet-4.0;
+ ibm.tolerates:="3.0,3.1"; type="osgi.subsystem.feature",
+ com.ibm.websphere.appserver.jaxb-2.2; type="osgi.subsystem.feature",
+ com.ibm.websphere.appserver.javaMail-1.6;
+ ibm.tolerates:="1.5"; type="osgi.subsystem.feature",
+ com.ibm.jaxrpc; start-phase:=CONTAINER_EARLY;
+ version="[1.1.0,1.2.0)"
+IBM-App-ForceRestart: install, uninstall
+IBM-API-Package: javax.xml.soap; type=spec,
+ javax.xml.rpc; type=spec,
+ javax.xml.rpc.encoding; type=spec,
+ javax.xml.rpc.handler; type=spec,
+ javax.xml.rpc.handler.soap; type=spec,
+ javax.xml.rpc.holders; type=spec,
+ javax.xml.rpc.server; type=spec,
+ javax.xml.rpc.soap; type=spec,
+ com.sun.xml.rpc.client; type=third-party,
+ com.sun.xml.rpc.client.http; type=third-party,
+ com.sun.xml.rpc.encoding; type=third-party,
+ com.sun.xml.rpc.encoding.literal; type=third-party,
+ com.sun.xml.rpc.encoding.simpletype; type=third-party,
+ com.sun.xml.rpc.encoding.soap; type=third-party,
+ com.sun.xml.rpc.encoding.xsd; type=third-party,
+ com.sun.xml.rpc.server; type=third-party,
+ com.sun.xml.rpc.server.http; type=third-party,
+ com.sun.xml.rpc.soap; type=third-party,
+ com.sun.xml.rpc.soap.message; type=third-party,
+ com.sun.xml.rpc.soap.streaming; type=third-party,
+ com.sun.xml.rpc.spi.runtime; type=third-party,
+ com.sun.xml.rpc.streaming; type=third-party,
+ com.sun.xml.rpc.util; type=third-party,
+ com.sun.xml.rpc.util.exception; type=third-party,
+ com.sun.xml.rpc.util.localization; type=third-party,
+ com.sun.xml.rpc.wsdl.document.schema; type=third-party
+

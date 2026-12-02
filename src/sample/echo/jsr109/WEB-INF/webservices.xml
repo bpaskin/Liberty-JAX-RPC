@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<webservices xmlns="http://java.sun.com/xml/ns/j2ee" xmlns:echo="urn:liberty-jaxrpc:wsdlEcho" version="1.1">
+    <webservice-description>
+        <webservice-description-name>Echo</webservice-description-name>
+        <wsdl-file>WEB-INF/wsdl/echo.wsdl</wsdl-file>
+        <jaxrpc-mapping-file>WEB-INF/jaxrpc-mapping.xml</jaxrpc-mapping-file>
+        <port-component>
+            <port-component-name>EchoEndpoint</port-component-name>
+            <wsdl-port>echo:EchoPort</wsdl-port>
+            <service-endpoint-interface>com.ibm.example.jaxrs.Echo</service-endpoint-interface>
+            <service-impl-bean>
+                <servlet-link>legacy-echo</servlet-link>
+            </service-impl-bean>
+            <handler>
+                <handler-name>echo-handler</handler-name>
+                <handler-class>com.ibm.example.jaxrs.EchoHandler</handler-class>
+                <init-param>
+                    <param-name>value</param-name>
+                    <param-value>configured by webservices.xml</param-value>
+                </init-param>
+            </handler>
+        </port-component>
+    </webservice-description>
+</webservices>

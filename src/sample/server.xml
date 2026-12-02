@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<server description="JAX-RPC Echo sample">
+
+    <featureManager>
+        <feature>servlet-6.1</feature>
+        <feature>usr:jaxrpcJakarta-1.1</feature>
+        <!-- With an original JSR-109 WAR, also enable usr:jsr109Jakarta-1.1. -->
+    </featureManager>
+
+    <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="9080" httpsPort="-1"/>
+
+    <webApplication id="echo" name="echo" location="echo.war" contextRoot="/echo-test">
+        <classloader apiTypeVisibility="+third-party"/>
+    </webApplication>
+    
+</server>

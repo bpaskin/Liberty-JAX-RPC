@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="Echo" targetNamespace="urn:liberty-jaxrpc:wsdlEcho"
+             xmlns="http://schemas.xmlsoap.org/wsdl/"
+             xmlns:tns="urn:liberty-jaxrpc:wsdlEcho"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/">
+    <message name="EchoRequest">
+        <part name="payload" type="xsd:string"/>
+    </message>
+    <message name="EchoResponse">
+        <part name="result" type="xsd:string"/>
+    </message>
+    <portType name="Echo">
+        <operation name="reflect" parameterOrder="payload">
+            <input message="tns:EchoRequest"/>
+            <output message="tns:EchoResponse"/>
+        </operation>
+    </portType>
+    <binding name="EchoBinding" type="tns:Echo">
+        <soap:binding transport="http://schemas.xmlsoap.org/soap/http" style="rpc"/>
+        <operation name="reflect">
+            <soap:operation soapAction=""/>
+            <input>
+                <soap:body encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" use="encoded"
+                           namespace="urn:liberty-jaxrpc:wsdlEcho"/>
+            </input>
+            <output>
+                <soap:body encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" use="encoded"
+                           namespace="urn:liberty-jaxrpc:wsdlEcho"/>
+            </output>
+        </operation>
+    </binding>
+    <service name="Echo">
+        <port name="EchoPort" binding="tns:EchoBinding">
+            <soap:address location="http://localhost:9080/echo-test/echo"/>
+        </port>
+    </service>
+</definitions>

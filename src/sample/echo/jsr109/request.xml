@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+               xmlns:echo="urn:liberty-jaxrpc:wsdlEcho"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <soap:Body>
+        <echo:reflect soap:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/">
+            <payload xsi:type="xsd:string">SOAP</payload>
+        </echo:reflect>
+    </soap:Body>
+</soap:Envelope>

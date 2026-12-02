@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<java-wsdl-mapping xmlns="http://java.sun.com/xml/ns/j2ee"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://java.sun.com/xml/ns/j2ee http://java.sun.com/xml/ns/j2ee/j2ee_jaxrpc_mapping_1_1.xsd"
+                   xmlns:tns="urn:liberty-jaxrpc:temperature" version="1.1">
+    <package-mapping>
+        <package-type>com.ibm.example.jaxrs</package-type>
+        <namespaceURI>urn:liberty-jaxrpc:temperature</namespaceURI>
+    </package-mapping>
+    <service-interface-mapping>
+        <service-interface>com.ibm.example.jaxrs.TemperatureService</service-interface>
+        <wsdl-service-name>tns:TemperatureService</wsdl-service-name>
+        <port-mapping>
+            <port-name>TemperaturePort</port-name>
+            <java-port-name>TemperaturePort</java-port-name>
+        </port-mapping>
+    </service-interface-mapping>
+    <service-endpoint-interface-mapping>
+        <service-endpoint-interface>com.ibm.example.jaxrs.Temperature</service-endpoint-interface>
+        <wsdl-port-type>tns:Temperature</wsdl-port-type>
+        <wsdl-binding>tns:TemperatureBinding</wsdl-binding>
+        <service-endpoint-method-mapping>
+            <java-method-name>fahrenheit</java-method-name>
+            <wsdl-operation>toFahrenheit</wsdl-operation>
+            <method-param-parts-mapping>
+                <param-position>0</param-position>
+                <param-type>double</param-type>
+                <wsdl-message-mapping>
+                    <wsdl-message>tns:TemperatureRequest</wsdl-message>
+                    <wsdl-message-part-name>celsius</wsdl-message-part-name>
+                    <parameter-mode>IN</parameter-mode>
+                </wsdl-message-mapping>
+            </method-param-parts-mapping>
+            <wsdl-return-value-mapping>
+                <method-return-value>double</method-return-value>
+                <wsdl-message>tns:TemperatureResponse</wsdl-message>
+                <wsdl-message-part-name>fahrenheit</wsdl-message-part-name>
+            </wsdl-return-value-mapping>
+        </service-endpoint-method-mapping>
+    </service-endpoint-interface-mapping>
+</java-wsdl-mapping>
