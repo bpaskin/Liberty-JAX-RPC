@@ -1,3 +1,5 @@
+# NOTE:  THIS IS NOT A SUPPORTED FEATURE BY IBM.  IBM SUPPORT WILL NOT HELP YOU. 
+
 # JAX-RPC 1.1 for WebSphere Liberty
 
 This project supplies the Eclipse XML RPC 1.1.6 reference implementation as a custom Liberty user feature. It supports outbound JAX-RPC calls and servlet-based SOAP 1.1 endpoints. The Maven group, Liberty bundle and integration code use `com.ibm.jaxrpc`. Applications use the standard `javax.xml.rpc` and `javax.xml.soap` APIs. [Eclipse XML RPC reference implementation](https://github.com/eclipse-ee4j/jax-rpc-ri)
